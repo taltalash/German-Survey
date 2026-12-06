@@ -319,9 +319,10 @@ function render(dir){
         `<button class="opt ${answers[c.id]===t?'on':''}" onclick="pickS('${t}')"><span class="emo">${e}</span>${t}</button>`).join("") + `</div>`;
     }
     if(c.type==="contact"){
-      bl = `<input class="field" placeholder="First name" value="${answers.name||''}" oninput="answers.name=this.value">
-        <input class="field" type="email" style="margin-top:12px" placeholder="Email" value="${answers.email||''}" oninput="answers.email=this.value;document.getElementById('nx').disabled=!/.+@.+\\..+/.test(this.value)">
-        <div class="spacer"></div><button class="next" id="nx" ${/.+@.+\..+/.test(answers.email||'')?'':'disabled'} onclick="go(1)">Send</button>
+      bl = `<input class="field" autocomplete="given-name" placeholder="First name" value="${answers.name||''}" oninput="answers.name=this.value" onchange="answers.name=this.value">
+        <input class="field" id="em" type="email" autocomplete="email" inputmode="email" style="margin-top:12px" placeholder="Email" value="${answers.email||''}" oninput="answers.email=this.value.trim();document.getElementById('emerr').style.display='none'" onchange="answers.email=this.value.trim()">
+        <p class="small" id="emerr" style="display:none;color:#C2410C;text-align:left;margin-top:8px">Please add your email so I can reach you.</p>
+        <div class="spacer"></div><button class="next" id="nx" onclick="sendContact()">Send</button>
         <button class="small" style="background:none;border:0;font:inherit;color:var(--muted);margin-top:10px;cursor:pointer;text-decoration:underline" onclick="answers.invite='Changed mind';answers.email='';answers.name='';go(1)">Skip, I'd rather not</button>`;
     }
     if(c.type==="text"){
@@ -336,6 +337,11 @@ function render(dir){
   $below.className = "below in";
 }
 let hero=false;
+function sendContact(){
+  const el=document.getElementById("em"); if(el) answers.email=el.value.trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email||"")) go(1);
+  else document.getElementById("emerr").style.display="block";
+}
 function still(){ $card.className="card"+(hero?" hero":""); $below.className="below"; }
 function pick(k){
   const c = cards[i], o = c.opts[k];
