@@ -247,8 +247,10 @@ function payload(done){
   ["sid",...FIELDS].forEach(f=>{ if(f==="sid"&&FIELDS.includes("sid")) return; const v=answers[f]; if(v!==undefined && v!=="") body.append(f, Array.isArray(v)?v.join("; "):v); });
   return body.toString();
 }
+const LIVE = /netlify\.app$/.test(location.hostname);
 function submitAnswers(){
   if(sent) return; sent = true;
+  if(!LIVE) return; // draft preview: nothing to send to
   const body = payload(true);
   const send = n => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body})
     .then(r=>{ if(!r.ok) throw 0; })
@@ -261,7 +263,7 @@ function showRetry(){
 }
 // if someone leaves halfway, save what they answered so far (one row per person, marked complete=no)
 document.addEventListener("visibilitychange", ()=>{
-  if(document.visibilityState!=="hidden" || sent || answers.q1===undefined) return;
+  if(!LIVE || document.visibilityState!=="hidden" || sent || answers.q1===undefined) return;
   const body = payload(false); if(body===lastPartial) return; lastPartial = body;
   try { navigator.sendBeacon("/", new Blob([body],{type:"application/x-www-form-urlencoded"})); } catch(e){}
 });
