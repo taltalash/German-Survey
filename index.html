@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<title>How do you learn German?</title>
+<style>
+  :root{
+    --bg:#F6F3EE; --ink:#17181C; --muted:#6E6A63; --line:#E4DED3;
+    --card:#FFFFFF; --accent:#1A56FF; --accent-soft:#E8EEFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; align-items:center;
+    height:100dvh; padding:16px 16px 20px; overflow:hidden;
+  }
+  .top{width:100%;max-width:460px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .back{background:none;border:0;font:inherit;font-size:22px;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:50%}
+  .back:disabled{visibility:hidden}
+  .bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .4s ease}
+  .count{font-size:14px;color:var(--muted);min-width:42px;text-align:right}
+
+  .stage{width:100%;max-width:460px;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .deck{position:relative;margin-bottom:30px;flex:none}
+  /* stacked-deck feel */
+  .deck::before,.deck::after{
+    content:"";position:absolute;left:14px;right:14px;top:10px;bottom:-10px;
+    background:var(--card);border-radius:28px;opacity:.55;z-index:0;
+    box-shadow:0 1px 0 var(--line);
+  }
+  .deck::after{left:28px;right:28px;top:20px;bottom:-20px;opacity:.3}
+  .card{
+    position:relative;z-index:1;min-height:150px;
+    background:var(--card);border-radius:28px;
+    box-shadow:0 1px 2px rgba(23,24,28,.04),0 12px 32px rgba(23,24,28,.06);
+    padding:26px 24px;display:flex;flex-direction:column;justify-content:center;
+  }
+  .below{display:flex;flex-direction:column;flex:none}
+  .below.in{animation:fade .38s ease .08s both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card.in{animation:in .38s cubic-bezier(.2,.8,.2,1)}
+  .card.out{animation:out .22s ease forwards}
+  .card.inBack{animation:inBack .38s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateX(40px) rotate(2deg)}to{opacity:1;transform:none}}
+  @keyframes inBack{from{opacity:0;transform:translateX(-40px) rotate(-2deg)}to{opacity:1;transform:none}}
+  @keyframes out{to{opacity:0;transform:translateX(-60px) rotate(-3deg)}}
+
+  .eyebrow{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-bottom:14px}
+  h1{font-size:28px;line-height:1.08;font-weight:800;letter-spacing:-.01em}
+  .hint{font-size:18px;font-weight:500;color:var(--muted);margin-top:10px;line-height:1.4}
+  .big{font-size:34px}
+  @media (max-height:740px){
+    h1{font-size:24px} .big{font-size:28px} .quote{font-size:24px} h1.mid{font-size:21px}
+    .card{padding:20px 22px;min-height:120px} .deck{margin-bottom:26px}
+    .opt{font-size:17px;padding:11px 16px} .opts{gap:8px}
+    .opts.chips .opt{font-size:16px;padding:8px 14px}
+    .hint{font-size:16px;margin-top:6px} .next{height:52px;margin-top:14px} .field{height:52px}
+    .scale .opt{padding:14px 6px}
+  }
+  @media (max-height:700px){
+    body{padding-top:10px} .top{margin-bottom:10px}
+    .card{padding:18px 20px;min-height:100px} .deck{margin-bottom:22px}
+    .opt{font-size:16px;padding:9px 14px;border-radius:14px} .opts{gap:7px}
+    .opts.chips{gap:6px} .opts.chips .opt{font-size:15px;padding:7px 12px}
+    .next{height:48px;margin-top:10px}
+  }
+  .quote{font-size:28px;line-height:1.12;font-weight:700}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    width:100%;text-align:left;font:inherit;font-size:19px;font-weight:700;color:var(--ink);
+    background:#fff;border:2px solid transparent;border-radius:18px;
+    padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;
+    box-shadow:0 1px 2px rgba(23,24,28,.05),0 6px 16px rgba(23,24,28,.07);
+    transition:box-shadow .15s,border-color .15s,transform .1s;
+  }
+  .opt:hover{box-shadow:0 2px 4px rgba(23,24,28,.06),0 10px 24px rgba(23,24,28,.10)}
+  .opt:active{transform:scale(.985)}
+  .opt.on{background:var(--accent-soft);border-color:var(--accent)}
+  .tick{width:22px;height:22px;flex:none;border-radius:7px;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+  .opt.on .tick{background:var(--accent);border-color:var(--accent)}
+  .opt.on .tick::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+
+  .opts.chips{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .opts.chips .opt{width:auto;border-radius:999px;padding:10px 16px;font-size:17px}
+  .opts.chips .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .opts.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+  .opts.grid .opt{justify-content:center;text-align:center}
+  .opts.grid .opt:last-child{grid-column:span 3}
+  .field{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#fff;border:2px solid transparent;border-radius:18px;
+    padding:0 18px;height:58px;outline:none;box-shadow:0 1px 2px rgba(23,24,28,.05),0 6px 16px rgba(23,24,28,.07)}
+  .field:focus{border-color:var(--accent)}
+  .card b{color:var(--accent)}
+  .card.hero{min-height:min(400px,52dvh);text-align:center;align-items:center;padding:40px 30px}
+  .card.hero .big{font-size:36px;line-height:1.05;max-width:12ch}
+  .card.hero .hint{line-height:1.5;margin-top:14px}
+  .card.hero .eyebrow{margin-bottom:10px}
+  .emoji{font-size:48px;line-height:1;margin-bottom:18px}
+  h1.mid{font-size:24px;line-height:1.12}
+  .scale{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .scale .opt{flex-direction:column;justify-content:center;text-align:center;padding:20px 8px;font-size:17px;gap:6px}
+  .scale .emo{font-size:26px}
+
+  .spacer{flex:1;min-height:8px}
+  .next{
+    width:100%;font:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--accent);
+    border:0;border-radius:999px;height:58px;cursor:pointer;margin-top:20px;
+    box-shadow:0 6px 18px rgba(26,86,255,.28);transition:opacity .2s,transform .1s;
+  }
+  .next:active{transform:scale(.985)}
+  .next:disabled{opacity:.3;cursor:default}
+  .small{font-size:15px;color:var(--muted);text-align:center;margin-top:14px}
+  textarea{
+    width:100%;font:inherit;font-size:19px;color:var(--ink);background:#fff;border:2px solid transparent;
+    border-radius:18px;padding:16px 18px;min-height:150px;resize:none;outline:none;
+    box-shadow:0 1px 2px rgba(23,24,28,.05),0 6px 16px rgba(23,24,28,.07);
+  }
+  textarea:focus{border-color:var(--accent)}
+  .draft{position:fixed;bottom:8px;left:10px;font-size:12px;background:#17181C;color:#fff;padding:4px 10px;border-radius:99px;opacity:.7}
+</style>
+</head>
+<body>
+<form name="german-survey" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field">
+  <input name="source">
+  <input name="q1">
+  <input name="otherLang">
+  <input name="qgoal">
+  <input name="qgoal_other">
+  <input name="q2">
+  <input name="q2b">
+  <input name="q3">
+  <input name="q4">
+  <input name="q5">
+  <input name="q6">
+  <input name="q6b">
+  <input name="q6c">
+  <input name="q7">
+  <input name="q8">
+  <input name="q8_other">
+  <input name="q9">
+  <input name="q9b">
+  <input name="q10">
+  <input name="q11">
+  <input name="qhard">
+  <input name="qm">
+  <input name="s1">
+  <input name="s2">
+  <input name="s3">
+  <input name="s4">
+  <input name="q13">
+  <input name="q13_other">
+  <input name="q14">
+  <input name="q15">
+  <input name="invite">
+  <input name="name">
+  <input name="email">
+</form>
+<div class="top">
+  <button class="back" id="back" aria-label="Back">←</button>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="count" id="count"></div>
+</div>
+<div class="stage"><div class="deck"><div class="card" id="card"></div></div><div class="below" id="below"></div></div>
+
+<script>
+const cards = [
+  {type:"intro"},
+  {id:"q1", type:"single", q:"Are you learning German at the moment?", hint:"Any way counts: a course, an app, reading, Netflix, chatting.",
+   opts:["Yes","No"]},
+  {type:"notLearning", show:()=>answers.q1==="No"},
+  {id:"qgoal", type:"multi", q:"Why are you learning German?", hint:"Up to 2.", max:2,
+   opts:["Living in a German-speaking country","Work","An exam or visa","Partner or family","For fun or travel","Other"]},
+  {id:"q2", type:"multi", q:"What's your German situation right now?", hint:"Choose any that fit.",
+   opts:["Preparing for an exam","Took an exam in the last 6 months","Doing a course or class","Learning with a tutor","Learning on my own (reading, watching, talking, apps)"]},
+  {id:"q2b", type:"single", q:"And which one matters most right now?",
+   opts:["Preparing for an exam","A course or class","A tutor","Learning on my own"],
+   show:()=>(answers.q2||[]).length>1},
+  {id:"q3", type:"text", q:"Nice! Which exam, and when?", hint:"e.g. telc B2, March", short:true,
+   show:()=>(answers.q2||[]).some(x=>x.includes("exam"))},
+  {id:"q4", type:"single", q:"What's your level, roughly?", grid:true,
+   opts:["A1","A2","B1","B2","C1","C2","Not sure"]},
+  {id:"q5", type:"single", q:"How often do you do something with your German?",
+   opts:["Daily","A few times a week","Weekly","Less often"]},
+  {id:"q6", type:"multi", q:"Where do you meet new German words?", hint:"Choose any.",
+   opts:["Conversations","Friends or family","Work","TV, films, podcasts","Social media","Reading (news, books, messages)","Everyday life (signs, letters, shopping)","Course or textbook","Exam practice"]},
+  {id:"q6b", type:"single", q:"Do you use a language app?", opts:["Yes, regularly","Sometimes","No"]},
+  {id:"q6c", type:"single", q:"Where do the words in your app come from?",
+   opts:["Only the app's own lessons","Mostly the app's, plus some I add myself","Mostly words I add myself"],
+   show:()=>answers.q6b && answers.q6b!=="No"},
+  {id:"q7", type:"single", q:"You hear or read a word you want to keep. What usually happens?",
+   opts:["I save it somewhere","I try to remember it","I look it up and move on","Honestly, nothing"]},
+  {id:"q8", type:"multi", q:"Where do you save it?", hint:"Choose any.",
+   opts:["Notebook","Paper flashcards","I mark it in the book or text","Notes app","Screenshots","Flashcard app","AI chat","Other"],
+   show:()=>answers.q7==="I save it somewhere"},
+  {id:"q9", type:"single", q:"How often do you go back to what you saved?",
+   opts:["Never","Rarely","Sometimes","Often"], show:()=>answers.q7==="I save it somewhere"},
+  {id:"q9b", type:"single", q:"After class, what happens to what you learned?",
+   opts:["I review it at home","I look at it just before the next lesson","I rarely look at it again"],
+   show:()=>(answers.q2||[]).some(x=>x.includes("course")||x.includes("tutor"))},
+  {id:"q10", type:"multi", q:"Besides single words, what do you save?", hint:"Choose any.",
+   opts:["Phrases","Whole sentences","Grammar tips","Mistakes I made","Things I wrote myself","Nothing else","I'd like to, but don't have a good place for it"],
+   show:()=>answers.q7==="I save it somewhere"},
+  {id:"q11", type:"multi", q:"What's the hardest part to remember about a new word?", hint:"Up to 2.", max:2,
+   opts:["What it means","der, die or das","The plural","How the verb changes","How to use it in a sentence"]},
+  {id:"qhard", type:"multi", q:"What's hardest for you in German right now?", hint:"Up to 2.", max:2,
+   opts:["Understanding people","Remembering words","Speaking","Grammar","Reading","Writing"]},
+  {id:"qm", type:"single", q:"When you get something wrong (in class, an exercise, a text), what do you usually do with it?",
+   opts:["Write it down somewhere","Fix it and move on","Nothing really"]},
+  {id:"s1", type:"statement", q:"I keep making the same mistakes."},
+  {id:"s2", type:"statement", q:"Keeping my notes organised is too much effort.", show:()=>answers.q7==="I save it somewhere"},
+  {id:"s3", type:"statement", q:"I remember a word better when I remember where I heard or read it."},
+  {id:"s4", type:"statement", q:"The words I practise are often not the ones I actually need."},
+  {id:"q13", type:"multi", q:"What gets in the way of learning more?", hint:"Up to 2.", max:2,
+   opts:["Time","Motivation","Not sure what to practise","Nothing","Other"]},
+  {id:"q14", type:"single", q:"Do you practise on your phone in little moments, like on the bus?",
+   opts:["Often","Sometimes","Never"]},
+  {id:"q15", type:"text", q:"Tell me about a moment when German drove you a bit crazy.", hint:"Optional. A sentence or two is perfect."},
+  {id:"invite", type:"single", eyebrow:"Last one",
+   q:"Would you be up for a short chat about how you learn German?",
+   hint:"About 30 minutes, online. It would really help a project I'm working on.",
+   opts:["Yes, happy to","No, thanks"]},
+  {id:"contact", type:"contact", q:"Thank you! Where can I reach you?",
+   hint:"Only used to set up the chat, and deleted after the research.",
+   show:()=>answers.invite==="Yes, happy to"},
+  {type:"end"}
+];
+const answers = {};
+const FIELDS = ["source", "q1", "otherLang", "qgoal", "qgoal_other", "q2", "q2b", "q3", "q4", "q5", "q6", "q6b", "q6c", "q7", "q8", "q8_other", "q9", "q9b", "q10", "q11", "qhard", "qm", "s1", "s2", "s3", "s4", "q13", "q13_other", "q14", "q15", "invite", "name", "email"];
+try { answers.source = new URLSearchParams(location.search).get("s") || "direct"; } catch(e){ answers.source="direct"; }
+let sent = false;
+function submitAnswers(){
+  if(sent) return; sent = true;
+  const body = new URLSearchParams({"form-name":"german-survey","bot-field":""});
+  FIELDS.forEach(f=>{ const v=answers[f]; if(v!==undefined && v!=="") body.append(f, Array.isArray(v)?v.join("; "):v); });
+  const send = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body.toString()});
+  send().then(r=>{ if(!r.ok) throw 0; }).catch(()=>setTimeout(()=>send().catch(()=>{}),1500));
+}
+let i = 0; const hist = [];
+const visible = k => !cards[k].show || cards[k].show();
+const $card = document.getElementById("card"), $below = document.getElementById("below");
+
+function render(dir){
+  const c = cards[i];
+  const vis = cards.map((x,k)=>x.id&&visible(k)?k:-1).filter(k=>k>=0);
+  const n = vis.filter(k=>k<=i).length, qCount = vis.length;
+  document.getElementById("bar").style.width = (c.type==="end"?100:(n/qCount)*100*0.95)+"%";
+  document.getElementById("count").textContent = c.id && answers.q1!=="No" ? `${n}/${qCount}` : "";
+  document.getElementById("back").disabled = !hist.length || c.type==="end";
+  let h = "", bl = "";
+  if(c.type==="intro"){
+    h = `<div class="emoji">👋</div>
+      <div class="eyebrow">Hi, I'm Tal</div>
+      <h1 class="big">How do you really learn German?</h1>
+      <p class="hint">About 4 minutes · No right or wrong answers<br>Anonymous, unless you leave your email at the end</p>`;
+    bl = `<div class="spacer"></div><button class="next" onclick="go(1)">Let's go</button>`;
+  } else if(c.type==="notLearning"){
+    h = `<div class="eyebrow">All good</div>
+      <h1 class="big">Thanks for stopping by!</h1>
+      <p class="hint">This one is for people learning German right now. Learning another language? Tell me which (optional).</p>`;
+    bl = `<textarea placeholder="e.g. Spanish" style="min-height:64px" oninput="answers.otherLang=this.value">${answers.otherLang||""}</textarea>
+      <div class="spacer"></div><button class="next" onclick="finish()">Done</button>`;
+  } else if(c.type==="end"){
+    const chat = answers.invite==="Yes, happy to" && answers.email;
+    const msg = answers.q1==="No" ? "Have a lovely day."
+      : chat ? "I'll email you within a week to find a time for our chat."
+      : "Your answers really help me.<br>Viel Erfolg mit Deutsch!";
+    h = `<div class="emoji">💛</div>
+      <h1 class="big">Danke schön!</h1>
+      <p class="hint">${msg}</p>
+      <p class="hint" style="margin-top:18px;color:var(--ink);font-weight:700">Tal</p>`;
+  } else {
+    h = `<h1 class="${c.type==='statement'?'quote':''} ${c.q.length>80?'mid':''}">${c.type==='statement'?'“'+c.q+'”':c.q}</h1>`;
+    if(c.type==="statement") h = `<div class="eyebrow">How true is this for you?</div>`+h;
+    if(c.eyebrow) h = `<div class="eyebrow">${c.eyebrow}</div>`+h;
+    if(c.hint) h += `<p class="hint">${c.hint}</p>`;
+    if(c.type==="single"||c.type==="multi"){
+      const chips = c.type==="multi" && c.opts.length>5;
+      bl = `<div class="opts ${c.grid?'grid':''} ${chips?'chips':''}">` + c.opts.map((o,k)=>{
+        const on = c.type==="multi" ? (answers[c.id]||[]).includes(o) : answers[c.id]===o;
+        return `<button class="opt ${on?'on':''}" onclick="pick(${k})">${c.type==='multi'&&!chips?'<span class="tick"></span>':''}${o}</button>`;
+      }).join("") + `</div>`;
+      if(c.type==="multi" && (answers[c.id]||[]).includes("Other"))
+        bl += `<input class="field" style="margin-top:12px" placeholder="Tell me what…" value="${answers[c.id+'_other']||''}" oninput="answers['${c.id}_other']=this.value">`;
+      if(c.type==="multi") bl += `<div class="spacer"></div><button class="next" id="nx" ${(answers[c.id]||[]).length?'':'disabled'} onclick="go(1)">Next</button>`;
+    }
+    if(c.type==="statement"){
+      const sc=[["🙂","Not really"],["🤔","A bit"],["🙋","Very true"]];
+      bl = `<div class="scale">` + sc.map(([e,t])=>
+        `<button class="opt ${answers[c.id]===t?'on':''}" onclick="pickS('${t}')"><span class="emo">${e}</span>${t}</button>`).join("") + `</div>`;
+    }
+    if(c.type==="contact"){
+      bl = `<input class="field" placeholder="First name" value="${answers.name||''}" oninput="answers.name=this.value">
+        <input class="field" type="email" style="margin-top:12px" placeholder="Email" value="${answers.email||''}" oninput="answers.email=this.value;document.getElementById('nx').disabled=!/.+@.+\\..+/.test(this.value)">
+        <div class="spacer"></div><button class="next" id="nx" ${/.+@.+\..+/.test(answers.email||'')?'':'disabled'} onclick="go(1)">Send</button>`;
+    }
+    if(c.type==="text"){
+      bl = `<textarea id="ta" ${c.short?'style="min-height:64px"':''} placeholder="${c.short?'':'Tell me the story…'}" oninput="answers['${c.id}']=this.value">${answers[c.id]||""}</textarea>
+        <div class="spacer"></div><button class="next" onclick="go(1)">${answers[c.id]?'Next':'Skip'}</button>`;
+    }
+  }
+  if(c.type==="end") submitAnswers();
+  $card.innerHTML = h; $below.innerHTML = bl;
+  hero = ["intro","end","notLearning"].includes(c.type);
+  $card.className = "card " + (hero?"hero ":"") + (dir<0?"inBack":"in");
+  $below.className = "below in";
+}
+let hero=false;
+function still(){ $card.className="card"+(hero?" hero":""); $below.className="below"; }
+function pick(k){
+  const c = cards[i], o = c.opts[k];
+  if(c.type==="multi"){
+    const a = answers[c.id] = answers[c.id]||[];
+    if(a.includes(o)) a.splice(a.indexOf(o),1);
+    else { if(c.max && a.length>=c.max) a.shift(); a.push(o); }
+    render(0); still();
+  } else {
+    answers[c.id]=o; render(0); still();
+    setTimeout(()=>go(1),260);
+  }
+}
+function pickS(t){ answers[cards[i].id]=t; render(0); still(); setTimeout(()=>go(1),260); }
+function go(d){
+  $card.className="card out"; $below.style.opacity=0;
+  setTimeout(()=>{
+    if(d>0){
+      if(cards[i].type==="notLearning"){ i=cards.length-1; }
+      else { hist.push(i); let k=i+1; while(k<cards.length-1 && !visible(k)) k++; i=k; }
+    } else if(hist.length){ i=hist.pop(); }
+    $below.style.opacity=""; render(d);
+  },200);
+}
+function finish(){ hist.push(i); $card.className="card out"; $below.style.opacity=0; setTimeout(()=>{ i=cards.length-1; $below.style.opacity=""; render(1); },200); }
+document.getElementById("back").onclick=()=>go(-1);
+render(1);
+</script>
+</body>
+</html>
