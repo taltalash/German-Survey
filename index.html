@@ -133,6 +133,8 @@
 <form name="german-survey" data-netlify="true" netlify-honeypot="bot-field" hidden>
   <input name="bot-field">
   <input name="source">
+  <input name="sid">
+  <input name="complete">
   <input name="q1">
   <input name="otherLang">
   <input name="qgoal">
@@ -238,14 +240,31 @@ const cards = [
 const answers = {};
 const FIELDS = ["source", "q1", "otherLang", "qgoal", "qgoal_other", "q2", "q2b", "q3", "q4", "q5", "q6", "q6b", "q6c", "q7", "q8", "q8_other", "q9", "q9b", "q10", "q11", "qhard", "qm", "s1", "s2", "s3", "s4", "q13", "q13_other", "q14", "q15", "invite", "name", "email"];
 try { answers.source = new URLSearchParams(location.search).get("s") || "direct"; } catch(e){ answers.source="direct"; }
-let sent = false;
+let sent = false, lastPartial = "";
+answers.sid = Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function payload(done){
+  const body = new URLSearchParams({"form-name":"german-survey","bot-field":"","complete":done?"yes":"no"});
+  ["sid",...FIELDS].forEach(f=>{ if(f==="sid"&&FIELDS.includes("sid")) return; const v=answers[f]; if(v!==undefined && v!=="") body.append(f, Array.isArray(v)?v.join("; "):v); });
+  return body.toString();
+}
 function submitAnswers(){
   if(sent) return; sent = true;
-  const body = new URLSearchParams({"form-name":"german-survey","bot-field":""});
-  FIELDS.forEach(f=>{ const v=answers[f]; if(v!==undefined && v!=="") body.append(f, Array.isArray(v)?v.join("; "):v); });
-  const send = () => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: body.toString()});
-  send().then(r=>{ if(!r.ok) throw 0; }).catch(()=>setTimeout(()=>send().catch(()=>{}),1500));
+  const body = payload(true);
+  const send = n => fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body})
+    .then(r=>{ if(!r.ok) throw 0; })
+    .catch(()=>{ if(n<3) setTimeout(()=>send(n+1), 1500*n); else { sent=false; showRetry(); } });
+  send(1);
 }
+function showRetry(){
+  const b=document.getElementById("below"); if(!b) return;
+  b.innerHTML = `<p class="small">Your answers didn't send. Please check your connection.</p><button class="next" onclick="submitAnswers();this.parentNode.innerHTML='<p class=small>Sending…</p>'">Try again</button>`;
+}
+// if someone leaves halfway, save what they answered so far (one row per person, marked complete=no)
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState!=="hidden" || sent || answers.q1===undefined) return;
+  const body = payload(false); if(body===lastPartial) return; lastPartial = body;
+  try { navigator.sendBeacon("/", new Blob([body],{type:"application/x-www-form-urlencoded"})); } catch(e){}
+});
 let i = 0; const hist = [];
 const visible = k => !cards[k].show || cards[k].show();
 const $card = document.getElementById("card"), $below = document.getElementById("below");
@@ -302,7 +321,8 @@ function render(dir){
     if(c.type==="contact"){
       bl = `<input class="field" placeholder="First name" value="${answers.name||''}" oninput="answers.name=this.value">
         <input class="field" type="email" style="margin-top:12px" placeholder="Email" value="${answers.email||''}" oninput="answers.email=this.value;document.getElementById('nx').disabled=!/.+@.+\\..+/.test(this.value)">
-        <div class="spacer"></div><button class="next" id="nx" ${/.+@.+\..+/.test(answers.email||'')?'':'disabled'} onclick="go(1)">Send</button>`;
+        <div class="spacer"></div><button class="next" id="nx" ${/.+@.+\..+/.test(answers.email||'')?'':'disabled'} onclick="go(1)">Send</button>
+        <button class="small" style="background:none;border:0;font:inherit;color:var(--muted);margin-top:10px;cursor:pointer;text-decoration:underline" onclick="answers.invite='Changed mind';answers.email='';answers.name='';go(1)">Skip, I'd rather not</button>`;
     }
     if(c.type==="text"){
       bl = `<textarea id="ta" ${c.short?'style="min-height:64px"':''} placeholder="${c.short?'':'Tell me the story…'}" oninput="answers['${c.id}']=this.value">${answers[c.id]||""}</textarea>
