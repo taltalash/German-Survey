@@ -143,6 +143,7 @@
   <input name="q2b">
   <input name="q3">
   <input name="q4">
+  <input name="nativeLang">
   <input name="q5">
   <input name="q6">
   <input name="q6b">
@@ -163,6 +164,9 @@
   <input name="q13">
   <input name="q13_other">
   <input name="q14">
+  <input name="transImp">
+  <input name="transLang">
+  <input name="transLang_other">
   <input name="q15">
   <input name="invite">
   <input name="name">
@@ -192,6 +196,7 @@ const cards = [
    show:()=>(answers.q2||[]).some(x=>x.includes("exam"))},
   {id:"q4", type:"single", q:"What's your level, roughly?", grid:true,
    opts:["A1","A2","B1","B2","C1","C2","Not sure"]},
+  {id:"nativeLang", type:"text", q:"What is your native language (or languages)?", short:true},
   {id:"q5", type:"single", q:"How often do you do something with your German?",
    opts:["Daily","A few times a week","Weekly","Less often"]},
   {id:"q6", type:"multi", q:"Where do you meet new German words?", hint:"Choose any.",
@@ -227,6 +232,11 @@ const cards = [
    opts:["Time","Motivation","Not sure what to practise","Nothing","Other"]},
   {id:"q14", type:"single", q:"Do you practise on your phone in little moments, like on the bus?",
    opts:["Often","Sometimes","Never"]},
+  {id:"transImp", type:"single", q:"How important is it for you to have German words and phrases translated into your native language?",
+   opts:["Very important","Somewhat important","Neutral","Not very important","Not important at all"]},
+  {id:"transLang", type:"single", q:"Which language do you prefer for translations when learning German?",
+   opts:["My native language","English","Another language (please specify)","I prefer explanations in German rather than translations","No preference"],
+   specify:"Another language (please specify)"},
   {id:"q15", type:"text", q:"Tell me about a moment when German drove you a bit crazy.", hint:"Optional. A sentence or two is perfect."},
   {id:"invite", type:"single", eyebrow:"Last one",
    q:"Would you be up for a short chat about how you learn German?",
@@ -238,7 +248,7 @@ const cards = [
   {type:"end"}
 ];
 const answers = {};
-const FIELDS = ["source", "q1", "otherLang", "qgoal", "qgoal_other", "q2", "q2b", "q3", "q4", "q5", "q6", "q6b", "q6c", "q7", "q8", "q8_other", "q9", "q9b", "q10", "q11", "qhard", "qm", "s1", "s2", "s3", "s4", "q13", "q13_other", "q14", "q15", "invite", "name", "email"];
+const FIELDS = ["source", "q1", "otherLang", "qgoal", "qgoal_other", "q2", "q2b", "q3", "q4", "nativeLang", "q5", "q6", "q6b", "q6c", "q7", "q8", "q8_other", "q9", "q9b", "q10", "q11", "qhard", "qm", "s1", "s2", "s3", "s4", "q13", "q13_other", "q14", "transImp", "transLang", "transLang_other", "q15", "invite", "name", "email"];
 try { answers.source = new URLSearchParams(location.search).get("s") || "direct"; } catch(e){ answers.source="direct"; }
 let sent = false, lastPartial = "";
 answers.sid = Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -313,6 +323,9 @@ function render(dir){
       }).join("") + `</div>`;
       if(c.type==="multi" && (answers[c.id]||[]).includes("Other"))
         bl += `<input class="field" style="margin-top:12px" placeholder="Tell me what…" value="${answers[c.id+'_other']||''}" oninput="answers['${c.id}_other']=this.value">`;
+      if(c.specify && answers[c.id]===c.specify)
+        bl += `<input class="field" style="margin-top:12px" placeholder="Which language?" value="${answers[c.id+'_other']||''}" oninput="answers['${c.id}_other']=this.value">
+          <div class="spacer"></div><button class="next" onclick="go(1)">Next</button>`;
       if(c.type==="multi") bl += `<div class="spacer"></div><button class="next" id="nx" ${(answers[c.id]||[]).length?'':'disabled'} onclick="go(1)">Next</button>`;
     }
     if(c.type==="statement"){
@@ -354,6 +367,7 @@ function pick(k){
     render(0); still();
   } else {
     answers[c.id]=o; render(0); still();
+    if(c.specify && o===c.specify) return; // wait for the "please specify" field
     setTimeout(()=>go(1),260);
   }
 }
