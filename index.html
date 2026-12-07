@@ -183,8 +183,9 @@
 const cards = [
   {type:"intro"},
   {id:"q1", type:"single", q:"Are you learning German at the moment?", hint:"Any way counts: a course, an app, reading, Netflix, chatting.",
-   opts:["Yes","No"]},
+   opts:["Yes","Not right now, but I learned before","No"]},
   {type:"notLearning", show:()=>answers.q1==="No"},
+  {type:"pastNote", show:()=>answers.q1==="Not right now, but I learned before"},
   {id:"qgoal", type:"multi", q:"Why are you learning German?", hint:"Up to 2.", max:2,
    opts:["Living in a German-speaking country","Work","An exam or visa","Partner or family","For fun or travel","Other"]},
   {id:"q2", type:"multi", q:"What's your German situation right now?", hint:"Choose any that fit.",
@@ -295,6 +296,11 @@ function render(dir){
       <h1 class="big">How do you really learn German?</h1>
       <p class="hint">About 4 minutes · No right or wrong answers<br>Anonymous, unless you leave your email at the end</p>`;
     bl = `<div class="spacer"></div><button class="next" onclick="go(1)">Let's go</button>`;
+  } else if(c.type==="pastNote"){
+    h = `<div class="emoji">🙌</div>
+      <h1 class="big">That counts too!</h1>
+      <p class="hint">Please answer the next questions for the time you were learning.</p>`;
+    bl = `<div class="spacer"></div><button class="next" onclick="go(1)">Got it</button>`;
   } else if(c.type==="notLearning"){
     h = `<div class="eyebrow">All good</div>
       <h1 class="big">Thanks for stopping by!</h1>
@@ -347,7 +353,7 @@ function render(dir){
   }
   if(c.type==="end") submitAnswers();
   $card.innerHTML = h; $below.innerHTML = bl;
-  hero = ["intro","end","notLearning"].includes(c.type);
+  hero = ["intro","end","notLearning","pastNote"].includes(c.type);
   $card.className = "card " + (hero?"hero ":"") + (dir<0?"inBack":"in");
   $below.className = "below in";
 }
