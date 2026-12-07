@@ -348,8 +348,8 @@ function render(dir){
         <button class="small" style="background:none;border:0;font:inherit;color:var(--muted);margin-top:10px;cursor:pointer;text-decoration:underline" onclick="answers.invite='Changed mind';answers.email='';answers.name='';go(1)">Skip, I'd rather not</button>`;
     }
     if(c.type==="text"){
-      bl = `<textarea id="ta" ${c.short?'style="min-height:64px"':''} placeholder="${c.short?'':'Tell me the story…'}" oninput="answers['${c.id}']=this.value">${answers[c.id]||""}</textarea>
-        <div class="spacer"></div><button class="next" onclick="go(1)">${answers[c.id]?'Next':'Skip'}</button>`;
+      bl = `<textarea id="ta" ${c.short?'style="min-height:64px"':''} placeholder="${c.short?'':'Tell me the story…'}" oninput="answers['${c.id}']=this.value;document.getElementById('tb').textContent=this.value.trim()?'Next':'Skip'" onchange="answers['${c.id}']=this.value">${answers[c.id]||""}</textarea>
+        <div class="spacer"></div><button class="next" id="tb" onclick="go(1)">${(answers[c.id]||'').trim()?'Next':'Skip'}</button>`;
     }
   }
   if(c.type==="end") submitAnswers();
@@ -367,6 +367,7 @@ function sendContact(){
 function still(){ $card.className="card"+(hero?" hero":""); $below.className="below"; }
 function pick(k){
   const c = cards[i], o = c.opts[k];
+  if(c.id==="invite" && o!=="Yes, happy to"){ answers.name=""; answers.email=""; }
   if(c.type==="multi"){
     const a = answers[c.id] = answers[c.id]||[];
     if(a.includes(o)) a.splice(a.indexOf(o),1);
